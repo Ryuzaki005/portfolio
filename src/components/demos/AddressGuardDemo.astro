@@ -1,0 +1,116 @@
+---
+// DEMO: the Health Check's address guard, running in the visitor's browser.
+// The logic is a port of the app's url.ts and ssrf.ts: src/lib/ssrfCheck.ts.
+import { checkUrl, DNS_NOTE } from '../../lib/ssrfCheck';
+import { ruleNames } from '../../lib/ruleNames';
+
+interface Props {
+  level?: 'h2' | 'h3' | 'h4';
+}
+const { level = 'h4' } = Astro.props;
+const Heading = level;
+
+// BLOCK A — Addresses worth trying, and the first answer (computed at build time)
+const examples = [
+  'example.com',
+  '169.254.169.254',
+  'http://localhost/admin',
+  'https://mybank.com@evil.example',
+  'http://example.com:8080',
+  'javascript:alert(1)',
+  'http://10.0.0.5',
+  'http://[::1]/',
+];
+const firstInput = '169.254.169.254';
+const first = checkUrl(firstInput);
+---
+
+<div class="demo" data-guard-demo>
+  <Heading class="demo-title">Try the address guard</Heading>
+  <p class="demo-intro">
+    The Health Check downloads any page you give it. This guard stops anyone from pointing it at private machines.
+    Type an address, or pick one below.
+  </p>
+
+  <div class="demo-cols">
+    <div class="demo-controls">
+      <!-- BLOCK B — The address field, and addresses worth trying -->
+      <form class="demo-form">
+        <div class="field">
+          <label for="gd-url">Website address</label>
+          <div class="guard-row">
+            <input
+              id="gd-url"
+              name="url"
+              type="text"
+              inputmode="url"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              value={firstInput}
+            />
+            <button class="button" type="submit">Check it</button>
+          </div>
+        </div>
+      </form>
+
+      <ul role="list" class="examples" aria-label="Addresses to try">
+        {
+          examples.map((example) => (
+            <li>
+              <button type="button" class="example" data-example={example}>
+                {example}
+              </button>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <!-- BLOCK C — The answer: which rule decided, and why -->
+    <div class="demo-output">
+      <div class="demo-result" aria-live="polite">
+        <p class="verdict">
+          <span class="verdict-tag" data-tag>{first.allowed ? 'Allowed' : 'Blocked'}</span>
+          <span data-rule>{ruleNames[first.rule]}</span>
+        </p>
+        <p data-reason>{first.reason}</p>
+      </div>
+      <p class="demo-note">{DNS_NOTE}</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  // BLOCK D — In the browser: check on submit, or when an example is picked
+  import { checkUrl } from '../../lib/ssrfCheck';
+  import { ruleNames } from '../../lib/ruleNames';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-guard-demo]')) {
+    const form = root.querySelector('form')!;
+    const input = form.querySelector<HTMLInputElement>('[name="url"]')!;
+    const tag = root.querySelector<HTMLElement>('[data-tag]')!;
+    const rule = root.querySelector<HTMLElement>('[data-rule]')!;
+    const reason = root.querySelector<HTMLElement>('[data-reason]')!;
+
+    const show = () => {
+      const verdict = checkUrl(input.value);
+      tag.textContent = verdict.allowed ? 'Allowed' : 'Blocked';
+      rule.textContent = ruleNames[verdict.rule];
+      reason.textContent = verdict.reason;
+      root.dataset.state = verdict.allowed ? 'allowed' : 'blocked';
+    };
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      show();
+    });
+    for (const button of root.querySelectorAll<HTMLButtonElement>('[data-example]')) {
+      button.addEventListener('click', () => {
+        input.value = button.dataset.example ?? '';
+        show();
+      });
+    }
+    show();
+  }
+</script>

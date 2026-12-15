@@ -1,0 +1,367 @@
+/* BLOCK A — Fonts
+   Four self-hosted files, about 73 kB in all, served from /fonts (no outside requests).
+   font-display: swap shows a fallback at once, then swaps in the real face. */
+@font-face {
+  font-family: "Big Shoulders";
+  src: url("/fonts/big-shoulders-900.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Big Shoulders Stencil Display";
+  src: url("/fonts/big-shoulders-stencil-display-800.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("/fonts/atkinson-hyperlegible-next.woff2") format("woff2");
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Mono";
+  src: url("/fonts/atkinson-hyperlegible-mono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* BLOCK B — Design tokens
+   The palette comes from indigo cloth: dark dye, a lighter dye bath, the pale
+   "resist" where starch kept the cloth from the dye, and one signal yellow
+   reserved for actions and proof. */
+:root {
+  --night: #0c1230;   /* seams between squares, page ground */
+  --indigo: #1e2b66;  /* dark squares */
+  --dye: #34488c;     /* lighter dye bath */
+  --resist: #e6ecf8;  /* pale squares, text on dark */
+  --signal: #ffc61a;  /* actions and proof only */
+  --mist: #c3cdea;    /* secondary text on indigo and dye */
+  --thread: #9fb2de;  /* motif ink on dark squares */
+  --ink-soft: #2b3a72;/* secondary text on resist and signal */
+  --line-number: #7d8cc4; /* code line numbers, on night only (5.6:1) */
+
+  --seam: 8px;
+  --pad: clamp(18px, 2.6vw, 36px);
+  --max: 1560px;
+
+  --font-display: "Big Shoulders", "Arial Narrow", sans-serif;
+  --font-stencil: "Big Shoulders Stencil Display", "Big Shoulders", "Arial Narrow", sans-serif;
+  --font-text: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-code: "Atkinson Hyperlegible Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --step-0: 1.125rem;                          /* body, 18px */
+  --step-1: clamp(1.25rem, 1.1rem + .5vw, 1.5rem);
+  --step-2: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem);
+  --step-3: clamp(2.25rem, 1.6rem + 2.6vw, 3.75rem);
+  --step-4: clamp(2.6rem, 1.6rem + 3.6vw, 5rem);
+
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+}
+
+/* BLOCK C — Base and browser surfaces
+   Plain defaults, then the things browsers usually leave grey:
+   selection, focus ring, scrollbars, underline offset, figures. */
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+  scrollbar-color: var(--dye) var(--night);
+  scroll-padding-top: 16px;
+}
+
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--resist);
+  font-family: var(--font-text);
+  font-size: var(--step-0);
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote { margin: 0; }
+ul[role="list"], ol[role="list"] { list-style: none; padding: 0; }
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: 900;
+  line-height: .95;
+  letter-spacing: -.01em;
+  text-wrap: balance;
+}
+
+p, li { text-wrap: pretty; }
+
+img, svg { display: block; max-width: 100%; }
+img { height: auto; }
+
+a {
+  color: inherit;
+  text-decoration-thickness: 2px;
+  text-underline-offset: .22em;
+}
+a:hover { text-decoration-thickness: 4px; }
+
+::selection { background: var(--signal); color: var(--night); }
+
+:focus-visible {
+  outline: 3px solid var(--signal);
+  outline-offset: 3px;
+}
+
+code, pre, kbd, samp { font-family: var(--font-code); font-size: .92em; }
+/* A long file path or address may break anywhere rather than push the page sideways */
+code { overflow-wrap: anywhere; }
+
+input, button, textarea, select { font: inherit; color: inherit; }
+input, textarea { caret-color: var(--signal); }
+
+/* BLOCK D — Skip link and screen-reader text */
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -200px;
+  z-index: 10;
+  background: var(--signal);
+  color: var(--night);
+  font-weight: 800;
+  padding: 12px 18px;
+  text-decoration: none;
+}
+.skip-link:focus-visible { top: 12px; }
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* BLOCK E — The quilt: squares sewn with dark seams
+   A "patch" is one square of cloth. The gap between patches lets the night
+   ground show through, which reads as the seam. */
+.wrap {
+  width: min(100% - 2 * clamp(10px, 2vw, 24px), var(--max));
+  margin-inline: auto;
+}
+
+.quilt {
+  display: grid;
+  gap: var(--seam);
+}
+
+.patch {
+  position: relative;
+  background: var(--indigo);
+  padding: var(--pad);
+  min-width: 0;
+}
+.patch--dye { background: var(--dye); }
+.patch--night { background: var(--night); outline: 2px solid var(--indigo); outline-offset: -2px; }
+.patch--resist { background: var(--resist); color: var(--night); }
+.patch--resist :focus-visible { outline-color: var(--night); }
+.patch--signal { background: var(--signal); color: var(--night); }
+.patch--signal :focus-visible { outline-color: var(--night); }
+
+/* A motif patch holds only cloth pattern: no text, hidden from screen readers. */
+.patch--motif { padding: 0; overflow: hidden; }
+.patch--motif > svg { width: 100%; height: 100%; }
+
+/* Space between sections: more above a heading than below it. */
+.section { margin-top: clamp(56px, 9vw, 120px); }
+.section-title {
+  font-size: var(--step-3);
+  margin-bottom: clamp(14px, 2vw, 22px);
+  max-width: 20ch;
+}
+.section-lead {
+  font-size: var(--step-1);
+  line-height: 1.45;
+  max-width: 58ch;
+  color: var(--mist);
+  margin-bottom: clamp(24px, 3vw, 36px);
+}
+
+/* BLOCK F — Actions
+   One button pair for the whole site: a solid signal button for the main
+   action and an outlined one beside it. Links inside text stay underlined. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: .5em;
+  min-height: 48px;
+  padding: 12px 20px;
+  border: 3px solid var(--signal);
+  background: var(--signal);
+  color: var(--night);
+  font-weight: 800;
+  font-size: 1.0625rem;
+  line-height: 1.1;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color .18s var(--ease-out), color .18s var(--ease-out), transform .18s var(--ease-out);
+}
+.button:hover { background: var(--resist); border-color: var(--resist); }
+.button:active { transform: translateY(1px); }
+
+.button--ghost {
+  background: transparent;
+  border-color: var(--resist);
+  color: var(--resist);
+}
+.button--ghost:hover { background: var(--resist); color: var(--night); }
+
+.patch--resist .button--ghost { border-color: var(--night); color: var(--night); }
+.patch--resist .button--ghost:hover { background: var(--night); color: var(--resist); }
+
+.actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* A proof link: the yellow, underlined way to open evidence. */
+.proof-link {
+  color: var(--signal);
+  font-weight: 800;
+}
+.patch--resist .proof-link,
+.patch--signal .proof-link { color: var(--night); }
+
+/* BLOCK G — Small shared pieces */
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  padding: 0;
+  list-style: none;
+  color: var(--mist);
+  font-size: 1rem;
+}
+.patch--resist .facts { color: var(--ink-soft); }
+
+.tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border: 2px solid currentColor;
+  font-size: .9375rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* BLOCK H — Reduced motion
+   Visitors who ask their system for less motion get none: no entrance,
+   no animated transitions. Everything is visible from the start. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* BLOCK I — Cloth motifs
+   Four tiles redrawn from the patterns on my shirt (public/motifs). They repeat
+   as backgrounds on squares that carry no text. */
+.motif-lattice { background-image: url("/motifs/lattice.svg"); background-size: 46px 46px; background-position: center; }
+.motif-dots { background-image: url("/motifs/dots.svg"); background-size: 28px 28px; background-position: center; }
+.motif-stripes { background-image: url("/motifs/stripes.svg"); background-size: 32px 32px; }
+.motif-leaves { background-image: url("/motifs/leaves.svg"); background-size: 60px 60px; background-position: center; }
+
+/* A thin row of cloth squares, used to close a page. */
+.motif-band {
+  display: grid;
+  grid-template-columns: 2fr 1fr 3fr 1fr;
+  gap: var(--seam);
+  margin-top: clamp(56px, 9vw, 120px);
+}
+.motif-band > div { height: clamp(56px, 7vw, 88px); background-color: var(--indigo); }
+
+/* BLOCK J — Main landmark
+   The skip link moves focus here; the whole page does not need a ring. */
+main:focus { outline: none; }
+
+/* BLOCK K — Demos: small forms that run a real rule from my apps.
+   Both demos share these styles, so they live here and not in the components. */
+.demo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; container-type: inline-size; }
+.demo-cols,
+.demo-controls,
+.demo-output { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-content: start; }
+/* A wide demo (on a case page): the controls on the left, the answer on the right */
+@container (min-width: 800px) {
+  .demo-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; }
+}
+.demo-title {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: var(--step-2);
+  line-height: 1;
+}
+.demo-intro { color: var(--mist); max-width: 60ch; }
+.demo-form { display: grid; gap: 14px; }
+
+.field { display: grid; gap: 6px; }
+.field label { font-weight: 700; }
+.field input[type="text"],
+.field select {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  background: var(--resist);
+  color: var(--night);
+  border: 3px solid var(--resist);
+  border-radius: 0;
+  font-size: 1.0625rem;
+}
+.field select { color-scheme: light; }
+.field input[aria-invalid="true"] { border-color: var(--signal); }
+.field-error { color: var(--signal); font-weight: 700; }
+
+.range-row { display: flex; align-items: center; gap: 14px; }
+.range-row input { flex: 1; min-height: 44px; accent-color: var(--signal); }
+.range-row output { min-width: 3.2em; font-weight: 800; font-size: var(--step-1); }
+
+.guard-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.guard-row input[type="text"] { flex: 1 1 14em; width: auto; min-width: 0; }
+
+.examples { display: flex; flex-wrap: wrap; gap: 8px; }
+.example {
+  min-height: 44px;
+  padding: 8px 12px;
+  background: transparent;
+  color: var(--resist);
+  border: 2px solid var(--dye);
+  font-family: var(--font-code);
+  font-size: .875rem;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color .18s var(--ease-out);
+}
+.example:hover { border-color: var(--resist); }
+
+.demo-result { display: grid; gap: 10px; padding: 16px; background: var(--indigo); }
+.verdict { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; font-weight: 700; }
+.verdict-tag { padding: 2px 10px; background: var(--resist); color: var(--night); font-weight: 800; }
+[data-state="blocked"] .verdict-tag,
+[data-state="locked"] .verdict-tag { background: var(--signal); }
+.bubble {
+  max-width: 46ch;
+  padding: 14px 16px;
+  background: var(--resist);
+  color: var(--night);
+  line-height: 1.45;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.demo-note { font-size: .9375rem; color: var(--mist); max-width: 62ch; }

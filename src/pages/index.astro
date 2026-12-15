@@ -1,0 +1,37 @@
+---
+// HOME PAGE: every section, top to bottom. Each section is its own component.
+import Base from '../layouts/Base.astro';
+import HeroQuilt from '../components/HeroQuilt.astro';
+import WorkSection from '../components/WorkSection.astro';
+import MethodSection from '../components/MethodSection.astro';
+import CodeReader from '../components/CodeReader.astro';
+import SkillsSection from '../components/SkillsSection.astro';
+import CyberSection from '../components/CyberSection.astro';
+import ArchiveSection from '../components/ArchiveSection.astro';
+import ContactSection from '../components/ContactSection.astro';
+import { getProject } from '../data/projects';
+
+// BLOCK A — The file shown in "Read a file with me": the Health Check's address check
+const readProject = getProject('health-check');
+---
+
+<Base>
+  <!-- BLOCK B — The sections, in reading order -->
+  <HeroQuilt />
+  <WorkSection />
+  <MethodSection />
+
+  <section id="read" class="section wrap" aria-labelledby="read-title">
+    <h2 id="read-title" class="section-title">Read a file with me</h2>
+    <p class="section-lead">
+      The address check from the Health Check, exactly as it is on GitHub. For each block: what it does, and what would
+      break without it.
+    </p>
+    <CodeReader project={readProject} />
+  </section>
+
+  <SkillsSection />
+  <CyberSection />
+  <ArchiveSection />
+  <ContactSection />
+</Base>

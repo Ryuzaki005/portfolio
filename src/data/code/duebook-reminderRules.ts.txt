@@ -1,0 +1,43 @@
+// REMINDER RULES: when the owner is allowed to send a reminder.
+// Respect first: no reminders at night, never more than a few, and only when money is really owed.
+
+import type { Reminder } from "./types";
+
+// BLOCK A — The limits, in one place.
+export const QUIET_BEFORE_HOUR = 8; // no reminders before 8:00
+export const QUIET_FROM_HOUR = 19; // …nor from 19:00
+export const MIN_DAYS_BETWEEN = 3; // at least 3 days between two reminders
+export const MAX_IN_30_DAYS = 4; // at most 4 reminders in 30 days
+
+const DAY = 86_400_000;
+
+export type ReminderCheck =
+  | { ok: true }
+  | { ok: false; reason: "nothing-owed" | "quiet-hours" | "too-soon" | "monthly-cap"; message: string; nextAllowed: Date | null };
+
+// BLOCK B — The check, in order: is anything owed? is it daytime? was the last one long enough ago? under the cap?
+// `now` uses the phone's own clock and time zone (Ghana is GMT all year).
+export function checkReminder(now: Date, balance: number, reminders: Reminder[]): ReminderCheck {
+  if (balance <= 0) return { ok: false, reason: "nothing-owed", message: "Nothing is owed: no reminder needed.", nextAllowed: null };
+
+  const hour = now.getHours();
+  if (hour < QUIET_BEFORE_HOUR || hour >= QUIET_FROM_HOUR) {
+    const next = new Date(now);
+    if (hour >= QUIET_FROM_HOUR) next.setDate(next.getDate() + 1);
+    next.setHours(QUIET_BEFORE_HOUR, 0, 0, 0);
+    return { ok: false, reason: "quiet-hours", message: "Quiet hours: reminders can be sent between 8:00 and 19:00.", nextAllowed: next };
+  }
+
+  const times = reminders.map((r) => new Date(r.at).getTime()).sort((a, b) => b - a); // newest first
+  if (times.length && now.getTime() - times[0] < MIN_DAYS_BETWEEN * DAY) {
+    return { ok: false, reason: "too-soon", message: `A reminder was sent less than ${MIN_DAYS_BETWEEN} days ago.`, nextAllowed: new Date(times[0] + MIN_DAYS_BETWEEN * DAY) };
+  }
+
+  const recent = times.filter((t) => now.getTime() - t < 30 * DAY);
+  if (recent.length >= MAX_IN_30_DAYS) {
+    const oldestRecent = recent[recent.length - 1];
+    return { ok: false, reason: "monthly-cap", message: `${MAX_IN_30_DAYS} reminders were already sent in the last 30 days.`, nextAllowed: new Date(oldestRecent + 30 * DAY) };
+  }
+
+  return { ok: true };
+}

@@ -1,0 +1,92 @@
+---
+// HOW I DIRECT AI: the loop I follow, the tools, the prompt, the traps.
+import { loop, tools, promptTemplate, traps } from '../data/method';
+---
+
+<section id="method" class="section wrap" aria-labelledby="method-title">
+  <h2 id="method-title" class="section-title">How I direct AI</h2>
+  <p class="section-lead">
+    I use the same five steps with every model below. The tests and the types check the details, and I read every block before I commit it.
+  </p>
+
+  <!-- BLOCK A — The loop: five steps in order, so they are numbered -->
+  <ol role="list" class="quilt loop">
+    {
+      loop.map((step, index) => (
+        <li class="patch loop-step">
+          <span class="loop-n">{index + 1}</span>
+          <h3>{step.title}</h3>
+          <p>{step.text}</p>
+        </li>
+      ))
+    }
+  </ol>
+
+  <!-- BLOCK B — The tools, the prompt I start from, and what I check -->
+  <div class="quilt method-more">
+    <div class="patch patch--resist method-tools">
+      <h3>The tools</h3>
+      <ul role="list" class="tool-list">
+        {tools.map((tool) => <li class="tag">{tool}</li>)}
+      </ul>
+    </div>
+
+    <div class="patch patch--night method-prompt">
+      <h3>The prompt I start from</h3>
+      <pre><code>{promptTemplate}</code></pre>
+    </div>
+
+    <div class="patch method-traps">
+      <h3>What I check before every commit</h3>
+      <ul role="list">
+        {
+          traps.map((trap) => (
+            <li>
+              <strong>{trap.title}.</strong> {trap.check}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* BLOCK C — The loop: one column, then two, then five side by side */
+  .loop { margin: 0; padding: 0; list-style: none; grid-template-columns: 1fr; }
+  @media (min-width: 700px) { .loop { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1180px) { .loop { grid-template-columns: repeat(5, 1fr); } }
+
+  .loop-step { display: grid; align-content: start; gap: 10px; }
+  .loop-step:nth-child(even) { background: var(--dye); }
+  .loop-n {
+    font-family: var(--font-stencil);
+    font-weight: 800;
+    font-size: clamp(2.6rem, 2rem + 2vw, 3.6rem);
+    line-height: .9;
+    color: var(--signal);
+  }
+  .loop-step h3 { font-size: var(--step-1); line-height: 1.1; }
+
+  /* BLOCK D — Tools, prompt and traps under the loop */
+  .method-more { margin-top: var(--seam); grid-template-columns: 1fr; }
+  @media (min-width: 1000px) {
+    .method-more { grid-template-columns: 1fr 1.5fr 1.1fr; }
+  }
+  .method-more h3 { font-size: var(--step-1); line-height: 1.1; margin-bottom: 14px; }
+
+  .tool-list { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .method-prompt pre {
+    margin: 0;
+    font-size: .875rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: var(--resist);
+  }
+
+  .method-traps ul { display: grid; gap: 10px; }
+  .method-traps strong { color: var(--resist); }
+  .method-traps li { color: var(--mist); }
+</style>

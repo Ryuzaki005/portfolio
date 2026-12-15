@@ -1,0 +1,111 @@
+---
+// CODE READER: a real source file, cut at its BLOCK comments, with my note
+// beside each block: what it does, and what would break without it.
+import type { Project } from '../data/projects';
+import { sources } from '../data/code';
+import { splitBlocks } from '../lib/codeBlocks';
+
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+
+// BLOCK A — Cut the file and find the note that goes with each block
+const parts = splitBlocks(sources[project.slug] ?? '');
+const noteFor = (id: string | null) => project.code.notes.find((note) => note.id === id);
+const fileUrl = `${project.repo}/blob/${project.code.commit}/${project.code.file}`;
+---
+
+<div class="reader">
+  <!-- BLOCK B — Which file this is, and where to check it -->
+  <div class="patch patch--resist reader-head">
+    <p class="reader-file"><code>{project.code.file}</code></p>
+    <p>
+      {project.code.intro}{' '}
+      <a href={fileUrl}>See the same file on GitHub, at commit {project.code.commit}</a>.
+    </p>
+  </div>
+
+  <!-- BLOCK C — One row per block: the code on the left, my note on the right -->
+  {
+    parts.map((part) => {
+      const note = noteFor(part.id);
+      return (
+        <div class="reader-row">
+          <pre class="reader-code"><code>{part.lines.map((line) => <span class:list={['line', { comment: line.comment }]}><span class="n" aria-hidden="true">{line.n}</span>{line.text}</span>)}</code></pre>
+          {note ? (
+            <div class="patch reader-note">
+              <h3>
+                Block {note.id}: {note.title}
+              </h3>
+              <p>{note.explain}</p>
+              <p>
+                <strong>Without it:</strong> {note.without}
+              </p>
+            </div>
+          ) : (
+            <div class="patch reader-note reader-note--top">
+              <p>The top of the file says what it is for, before the first block.</p>
+            </div>
+          )}
+        </div>
+      );
+    })
+  }
+</div>
+
+<style>
+  /* BLOCK D — Rows stack on phones; code and note side by side from 900px */
+  .reader { display: grid; gap: var(--seam); }
+  .reader-row { display: grid; gap: var(--seam); }
+  @media (min-width: 900px) {
+    .reader-row { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+  }
+
+  .reader-head { display: grid; gap: 6px; }
+  .reader-file { font-weight: 700; font-size: var(--step-1); }
+  .reader-head p { max-width: 72ch; }
+
+  /* BLOCK E — The code itself: long lines wrap under their own text, never off screen */
+  .reader-code {
+    margin: 0;
+    padding: 16px 18px;
+    background: var(--night);
+    outline: 2px solid var(--indigo);
+    outline-offset: -2px;
+    font-size: .875rem;
+    line-height: 1.6;
+    color: var(--resist);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .line {
+    display: block;
+    padding-left: 3.4em;
+    text-indent: -3.4em;
+    min-height: 1.6em;
+  }
+  .n {
+    display: inline-block;
+    width: 2.4em;
+    margin-right: 1em;
+    text-indent: 0;
+    text-align: right;
+    color: var(--line-number);
+    user-select: none;
+  }
+  .comment { color: var(--thread); }
+  /* On a phone: slightly smaller code and a narrower number column, so more of each line fits */
+  @media (max-width: 599px) {
+    .reader-code { padding: 14px 12px; font-size: .8125rem; }
+    .line { padding-left: 2.8em; text-indent: -2.8em; }
+    .n { width: 2em; margin-right: .8em; }
+  }
+
+  /* BLOCK F — My notes */
+  .reader-note { display: grid; align-content: start; gap: 8px; }
+  .reader-note h3 { font-size: var(--step-1); line-height: 1.1; }
+  .reader-note p { max-width: 60ch; }
+  .reader-note strong { color: var(--signal); }
+  .reader-note--top { background: var(--night); outline: 2px solid var(--indigo); outline-offset: -2px; color: var(--mist); }
+</style>

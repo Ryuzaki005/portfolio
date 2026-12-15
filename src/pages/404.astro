@@ -1,0 +1,30 @@
+---
+// NOT FOUND: shown for any address that does not exist.
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Page not found | Gineston Djihinto" description="This page does not exist. The home page lists my work.">
+  <!-- BLOCK A — One square says what happened, one gives the way back -->
+  <section class="wrap nf" aria-labelledby="nf-title">
+    <div class="quilt nf-quilt">
+      <div class="patch nf-main">
+        <h1 id="nf-title">This square is missing from the quilt.</h1>
+        <p>The page you asked for does not exist, or it has moved.</p>
+        <div class="actions">
+          <a class="button" href="/">Go to the home page</a>
+          <a class="button button--ghost" href="/#work">See my work</a>
+        </div>
+      </div>
+      <div class="patch patch--motif motif-lattice nf-motif" aria-hidden="true"></div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* BLOCK B — Words on the left, cloth on the right from 800px */
+  .nf-quilt { grid-template-columns: 1fr; }
+  @media (min-width: 800px) { .nf-quilt { grid-template-columns: 2fr 1fr; min-height: 60svh; } }
+  .nf-main { display: grid; align-content: center; gap: 18px; }
+  .nf-main h1 { font-size: var(--step-4); max-width: 14ch; }
+  .nf-motif { min-height: 120px; }
+</style>

@@ -1,0 +1,57 @@
+---
+// TOP BAR: my name (back to the start) and four jumps into the home page.
+import { site } from '../data/site';
+
+// BLOCK A — The links, in page order
+const links = [
+  { href: '/#work', label: 'Work' },
+  { href: '/#method', label: 'How I use AI' },
+  { href: '/#cyber', label: 'Cyber lab' },
+  { href: '/#contact', label: 'Contact' },
+];
+---
+
+<!-- BLOCK B — Name on the left, links on the right (they wrap under it on phones) -->
+<header class="site-head">
+  <div class="wrap site-head__inner">
+    <a class="wordmark" href="/">{site.name}</a>
+    <nav aria-label="Main">
+      <ul role="list" class="site-nav">
+        {links.map((link) => <li><a href={link.href}>{link.label}</a></li>)}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  /* BLOCK C — Plain bar: no background, no sticking, nothing to cover the page */
+  .site-head { padding-block: 6px 10px; }
+  .site-head__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 24px;
+  }
+  .wordmark {
+    font-family: var(--font-stencil);
+    font-weight: 800;
+    font-size: clamp(1.6rem, 1.3rem + 1vw, 2.1rem);
+    line-height: 1;
+    letter-spacing: .01em;
+    text-decoration: none;
+    padding-block: 10px;
+  }
+  .site-nav { display: flex; flex-wrap: wrap; gap: 0 clamp(16px, 2.2vw, 30px); }
+  .site-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 700;
+    font-size: 1.0625rem;
+    text-decoration-line: underline;
+    text-decoration-color: transparent;
+    transition: text-decoration-color .18s var(--ease-out);
+  }
+  .site-nav a:hover { text-decoration-color: var(--signal); }
+</style>

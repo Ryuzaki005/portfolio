@@ -1,0 +1,134 @@
+---
+// FOOTER: how this site was built, what this visit weighs, and the credits.
+import { site } from '../data/site';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-foot">
+  <div class="wrap">
+    <!-- BLOCK A — A last row of cloth squares closes the quilt -->
+    <div class="motif-band" aria-hidden="true">
+      <div class="motif-stripes"></div>
+      <div class="motif-dots"></div>
+      <div class="motif-lattice"></div>
+      <div class="motif-leaves"></div>
+    </div>
+
+    <div class="quilt foot-quilt">
+      <!-- BLOCK B — How this site was built -->
+      <section class="patch patch--night foot-built" aria-labelledby="built-title">
+        <h2 id="built-title">How this site was built</h2>
+        <p>
+          Plain static pages, built with Astro by directing Claude Code. Every file is split into commented blocks, so I
+          can read it and explain it, like the apps above.
+        </p>
+        <p>
+          This site has no tracking and no cookies, and it loads nothing from other sites: the fonts are self-hosted,
+          and a strict Content Security Policy blocks everything else.
+        </p>
+      </section>
+
+      <!-- BLOCK C — What this visit weighs, measured in the visitor's own browser -->
+      <section class="patch foot-receipt" aria-labelledby="receipt-title">
+        <h2 id="receipt-title">This visit, on mobile data</h2>
+        <p class="receipt-figure" data-receipt-bytes>Light on purpose</p>
+        <p data-receipt-text>
+          Built for prepaid mobile data: no video, no tracking, photos sized for phones. With JavaScript on, this square
+          shows what the visit weighs.
+        </p>
+      </section>
+
+      <!-- BLOCK D — Credits, and what was retouched -->
+      <section class="patch patch--night foot-credits" aria-labelledby="credits-title">
+        <h2 id="credits-title">Credits</h2>
+        <ul role="list">
+          <li>
+            The portraits are my own photos, redone with ChatGPT: background, light and skin retouching. I checked them
+            against the originals.
+          </li>
+          <li>The four cloth patterns were drawn for this site, after the ones on my indigo adire-style shirt.</li>
+          <li>Fonts: Big Shoulders and Atkinson Hyperlegible, both under the SIL Open Font License.</li>
+        </ul>
+      </section>
+    </div>
+
+    <!-- BLOCK E — The last line -->
+    <div class="foot-line">
+      <p>© {year} {site.name}</p>
+      <ul role="list">
+        <li><a href={`mailto:${site.email}`}>Email</a></li>
+        <li><a href={site.github}>GitHub</a></li>
+        <li><a href={site.linkedin}>LinkedIn</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // BLOCK F — Add up the bytes of this visit (page, styles, scripts, fonts, images)
+  // and say how many such visits fit in one gigabyte of mobile data.
+  import { formatBytes, sumTransferBytes, visitsPerGigabyte, type TimingEntry } from '../lib/dataCost';
+
+  const figure = document.querySelector<HTMLElement>('[data-receipt-bytes]');
+  const text = document.querySelector<HTMLElement>('[data-receipt-text]');
+
+  function measure() {
+    if (!figure || !text) return;
+    const entries: TimingEntry[] = [
+      ...performance.getEntriesByType('navigation'),
+      ...performance.getEntriesByType('resource'),
+    ] as PerformanceResourceTiming[];
+    const bytes = sumTransferBytes(entries);
+    const visits = visitsPerGigabyte(bytes);
+    if (!bytes || !visits) return;
+    figure.textContent = formatBytes(bytes);
+    text.textContent = `What this page has cost so far, counted as a first visit and measured in your browser. About ${visits.toLocaleString('en-GB')} visits like this one fit in 1 GB of mobile data.`;
+  }
+
+  if (document.readyState === 'complete') measure();
+  else window.addEventListener('load', measure, { once: true });
+
+  // Photos further down load later; count them when they arrive.
+  if ('PerformanceObserver' in window) {
+    new PerformanceObserver(measure).observe({ type: 'resource' });
+  }
+</script>
+
+<style>
+  /* BLOCK G — Three squares side by side on wide screens */
+  .site-foot { padding-bottom: 24px; }
+  .motif-band { margin-bottom: var(--seam); }
+  .motif-band > :nth-child(odd) { background-color: var(--dye); }
+  .foot-quilt { grid-template-columns: 1fr; }
+  @media (min-width: 900px) {
+    .foot-quilt { grid-template-columns: 1.2fr 1fr 1.2fr; }
+  }
+  .foot-quilt h2 { font-size: var(--step-1); line-height: 1.1; margin-bottom: 12px; }
+  .foot-quilt p + p { margin-top: 10px; }
+  .foot-built,
+  .foot-credits { outline-color: var(--indigo); color: var(--mist); }
+  .foot-built h2,
+  .foot-credits h2 { color: var(--resist); }
+  .foot-credits ul { display: grid; gap: 10px; }
+
+  .receipt-figure {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: var(--step-3);
+    line-height: 1;
+    color: var(--signal);
+    margin-bottom: 10px;
+  }
+
+  .foot-line {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 24px;
+    padding-top: 14px;
+    color: var(--mist);
+  }
+  .foot-line ul { display: flex; flex-wrap: wrap; gap: 0 22px; }
+  .foot-line a { display: inline-flex; align-items: center; min-height: 44px; color: var(--resist); font-weight: 700; }
+</style>

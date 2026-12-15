@@ -1,0 +1,26 @@
+# Dependencies and build output
+node_modules
+dist
+.astro
+
+# Local only: study notes, the design brief, editor and agent folders
+GUIDE*.md
+PRODUCT.md
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea
+.claude/
+.netlify
+.taste-skill/
+
+# Secrets never go in Git
+.env*
+*.pem
+
+# Logs
+*.log
+
+# Working notes stay on this computer: the research, the three proposals,
+# the fact sheet (it holds local paths) and the screenshots of tools/check.mjs
+docs/

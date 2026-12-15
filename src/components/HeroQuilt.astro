@@ -1,0 +1,165 @@
+---
+// HERO: the first screen, sewn like the cloth of my shirt.
+// One square per piece of proof: my portrait, what I do, the two live apps.
+import { Picture } from 'astro:assets';
+import portrait from '../assets/portrait-square.jpg';
+import { projects } from '../data/projects';
+import { site, totals, inWords } from '../data/site';
+---
+
+<section class="hero wrap" aria-labelledby="hero-title">
+  <div class="quilt hero-quilt">
+    <!-- BLOCK A — The portrait square: the first image the page loads -->
+    <div class="patch hero-photo">
+      <Picture
+        src={portrait}
+        alt="Portrait of Gineston Djihinto in glasses and an indigo adire-style shirt"
+        widths={[360, 540, 720]}
+        sizes="(min-width: 1100px) 26vw, (min-width: 640px) 34vw, 50vw"
+        formats={['avif', 'webp']}
+        loading="eager"
+        fetchpriority="high"
+      />
+    </div>
+
+    <!-- BLOCK B — What I do, the facts, and two actions -->
+    <div class="patch hero-title">
+      <h1 id="hero-title">I build real web apps by directing AI, and I&nbsp;can explain every block.</h1>
+      <p class="hero-facts">
+        {inWords(totals.liveApps)} live apps, {totals.tests} automated tests, all the code public on GitHub.
+        Learning cybersecurity, one lab at a time.
+      </p>
+      <p class="hero-status">In Ghana, on GMT all year. Open to {site.lookingFor}.</p>
+      <div class="actions">
+        <a class="button" href="#work">See the proof</a>
+        <a class="button button--ghost" href={`mailto:${site.email}`}>Email me</a>
+      </div>
+    </div>
+
+    <!-- BLOCK C — Cloth squares: pattern only, hidden from screen readers -->
+    <div class="patch patch--motif motif-lattice hero-lattice" aria-hidden="true"></div>
+    <div class="patch patch--motif motif-leaves hero-leaves" aria-hidden="true"></div>
+    <div class="patch patch--motif motif-stripes hero-stripes" aria-hidden="true"></div>
+
+    <!-- BLOCK D — One square per live app, each opening its case file -->
+    {
+      projects.map((p) => (
+        <article class={`patch patch--dye hero-case hero-case--${p.slug}`}>
+          <h2 class="case-name">{p.shortName}</h2>
+          <p>{p.tileLine}</p>
+          <p class="hero-case__tests">{p.testCount} automated tests</p>
+          <a class="proof-link" href={`/work/${p.slug}/`}>
+            Open the case file<span class="visually-hidden">: {p.name}</span>
+          </a>
+        </article>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  /* BLOCK E — Phones: portrait and lattice side by side, then one square per row */
+  .hero-quilt {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "photo lattice"
+      "title title"
+      "due due"
+      "whc whc"
+      "leaves stripes";
+  }
+  .hero-photo { grid-area: photo; aspect-ratio: 1; padding: 0; overflow: hidden; }
+  .hero-photo :global(picture),
+  .hero-photo :global(img) { display: block; width: 100%; height: 100%; }
+  .hero-photo :global(img) { object-fit: cover; object-position: 50% 30%; }
+  .hero-title { grid-area: title; }
+  .hero-lattice { grid-area: lattice; }
+  .hero-leaves { grid-area: leaves; min-height: 72px; }
+  .hero-stripes { grid-area: stripes; min-height: 72px; }
+  .hero-case--duebook { grid-area: due; }
+  .hero-case--health-check { grid-area: whc; }
+
+  /* BLOCK F — The words of the first screen */
+  .hero-title {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(14px, 1.6vw, 20px);
+  }
+  h1 {
+    font-size: clamp(2.5rem, 1.2rem + 3.4vw, 4.6rem);
+    line-height: .92;
+    max-width: 15ch;
+  }
+  .hero-facts { font-size: var(--step-1); line-height: 1.4; max-width: 44ch; }
+  .hero-status { color: var(--mist); max-width: 46ch; }
+  .hero-title .actions { margin-top: 4px; }
+
+  .hero-case { display: flex; flex-direction: column; gap: 8px; }
+  .case-name {
+    font-family: var(--font-stencil);
+    font-weight: 800;
+    font-size: clamp(2rem, 1.6rem + 1.3vw, 2.75rem);
+    line-height: 1;
+    letter-spacing: .01em;
+  }
+  .hero-case p { max-width: 38ch; }
+  .hero-case__tests { color: var(--mist); font-weight: 700; }
+  .hero-case .proof-link {
+    margin-top: auto;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  /* BLOCK G — Tablets: six columns, portrait beside the words */
+  @media (min-width: 640px) {
+    .hero-quilt {
+      grid-template-columns: repeat(6, 1fr);
+      grid-template-areas:
+        "photo photo title title title title"
+        "due due due whc whc whc"
+        "lattice lattice leaves leaves stripes stripes";
+    }
+    .hero-photo { aspect-ratio: auto; min-height: 320px; }
+    .hero-lattice,
+    .hero-leaves,
+    .hero-stripes { min-height: 84px; }
+  }
+
+  /* BLOCK H — Wide screens: the full quilt fills the first screen, the title in three lines */
+  @media (min-width: 1100px) {
+    .hero-quilt {
+      min-height: calc(100svh - 84px);
+      grid-template-columns: 1fr 1.1fr 1.1fr 1fr;
+      grid-template-rows: 1.65fr 1fr;
+      grid-template-areas:
+        "photo title title lattice"
+        "leaves due whc stripes";
+    }
+    .hero-photo,
+    .hero-lattice,
+    .hero-leaves,
+    .hero-stripes { min-height: 0; }
+    h1 { font-size: clamp(3.4rem, 1rem + 3.2vw, 4.4rem); max-width: 19ch; }
+  }
+
+  /* BLOCK I — The one entrance: the squares are laid down one after another.
+     The portrait shows at once. Nothing moves for people who ask for less motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-title,
+    .hero-lattice,
+    .hero-case,
+    .hero-leaves,
+    .hero-stripes { animation: lay-down .62s var(--ease-out) both; }
+    .hero-lattice { animation-delay: 80ms; }
+    .hero-case--duebook { animation-delay: 160ms; }
+    .hero-case--health-check { animation-delay: 240ms; }
+    .hero-leaves { animation-delay: 320ms; }
+    .hero-stripes { animation-delay: 400ms; }
+  }
+  @keyframes lay-down {
+    from { clip-path: inset(0 0 100% 0); }
+    to { clip-path: inset(0 0 0 0); }
+  }
+</style>

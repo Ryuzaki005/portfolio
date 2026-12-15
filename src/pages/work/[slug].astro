@@ -1,0 +1,307 @@
+---
+// CASE FILE: one page per live app, with every receipt.
+// Built once per project at build time: /work/duebook/ and /work/health-check/.
+import Base from '../../layouts/Base.astro';
+import CodeReader from '../../components/CodeReader.astro';
+import ReminderDemo from '../../components/demos/ReminderDemo.astro';
+import AddressGuardDemo from '../../components/demos/AddressGuardDemo.astro';
+import { projects, getProject, commitDates } from '../../data/projects';
+
+// BLOCK A — Which pages exist, and which project this one shows
+export function getStaticPaths() {
+  return projects.map((project) => ({ params: { slug: project.slug } }));
+}
+const project = getProject(String(Astro.params.slug));
+const next = projects[(projects.indexOf(project) + 1) % projects.length];
+const fileLink = (path: string) => `${project.repo}/blob/main/${path}`;
+const commitLink = (hash: string) => `${project.repo}/commit/${hash}`;
+const motif = `motif-${project.motif}`;
+---
+
+<Base title={`${project.name}: case file | Gineston Djihinto`} description={project.line}>
+  <!-- BLOCK B — The case header: name, what it is, where to see it -->
+  <section class="wrap case-head" aria-labelledby="case-title">
+    <div class="quilt case-quilt">
+      <div class="patch case-main">
+        <h1 id="case-title" class="case-title">{project.name}</h1>
+        <p class="case-line">{project.line}</p>
+        <p class="case-audience">{project.audience}</p>
+        <div class="actions">
+          <a class="button" href={project.live}>Open the live app</a>
+          <a class="button button--ghost" href={project.repo}>Read the code on GitHub</a>
+        </div>
+      </div>
+      <div class="patch patch--dye case-facts">
+        <dl>
+          <div>
+            <dt>Tests</dt>
+            <dd>{project.testCount} automated tests, in {project.testFiles.length} files</dd>
+          </div>
+          <div>
+            <dt>Commits</dt>
+            <dd>{project.commits.length} commits, {commitDates(project)}</dd>
+          </div>
+          <div>
+            <dt>Stack</dt>
+            <dd>{project.stack.join(', ')}</dd>
+          </div>
+        </dl>
+      </div>
+      <div class={`patch patch--motif ${motif} case-motif`} aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- BLOCK C — From brief to ship: five steps in order, each with its proof -->
+  <section class="section wrap" aria-labelledby="steps-title">
+    <h2 id="steps-title" class="section-title">From brief to ship</h2>
+    <ol role="list" class="quilt steps">
+      {
+        project.steps.map((step, index) => (
+          <li class="patch step">
+            <span class="step-n">{index + 1}</span>
+            <h3>{step.title}</h3>
+            <p>{step.text}</p>
+            <ul role="list" class="step-proof">
+              {step.proof.map((link) => (
+                <li>
+                  <a class="proof-link" href={link.href}>
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <!-- BLOCK D — One rule of the app, running in the browser -->
+  <section class="section wrap">
+    <div class="patch patch--night case-demo">
+      {project.slug === 'duebook' ? <ReminderDemo level="h2" /> : <AddressGuardDemo level="h2" />}
+    </div>
+  </section>
+
+  <!-- BLOCK E — A real file of the app, block by block -->
+  <section class="section wrap" aria-labelledby="read-title">
+    <h2 id="read-title" class="section-title">Read a file with me</h2>
+    <CodeReader project={project} />
+  </section>
+
+  <!-- BLOCK F — Questions I can answer about this code -->
+  <section class="section wrap" aria-labelledby="questions-title">
+    <h2 id="questions-title" class="section-title">Questions I can answer</h2>
+    <p class="section-lead">
+      Control questions I wrote for myself while reading the code, translated from French. Open one to see my answer and
+      where it lives in the code.
+    </p>
+    <div class="quilt questions">
+      {
+        project.questions.map((item) => (
+          <details class="patch question">
+            <summary>{item.q}</summary>
+            <div class="question-body">
+              <p>{item.a}</p>
+              <p class="question-where">
+                <code>{item.where}</code>
+              </p>
+            </div>
+          </details>
+        ))
+      }
+      {project.questions.length % 2 === 1 && <div class={`patch patch--motif ${motif} questions-fill`} aria-hidden="true" />}
+    </div>
+  </section>
+
+  <!-- BLOCK G — Safety work in the code -->
+  <section class="section wrap" aria-labelledby="safety-title">
+    <h2 id="safety-title" class="section-title">Safety in the code</h2>
+    <div class="quilt safety">
+      {
+        project.safety.map((item) => (
+          <div class="patch safety-item">
+            <h3>{item.title}</h3>
+            <p>{item.text}</p>
+            <p class="safety-where">
+              <code>{item.where}</code>
+            </p>
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- BLOCK H — Honest limits across the top, then the raw records side by side: commits, test files -->
+  <section class="section wrap" aria-label="Limits and records">
+    <div class="quilt records-row">
+      <div class="patch patch--resist limits">
+        <h2>Known limits</h2>
+        <ul role="list">
+          {project.limits.map((limit) => <li>{limit}</li>)}
+        </ul>
+      </div>
+      <div class="patch patch--night records">
+        <h2>Commits</h2>
+        <ol role="list" class="record-list">
+          {
+            project.commits.map((commit) => (
+              <li>
+                <a href={commitLink(commit.hash)}>
+                  <code>{commit.hash}</code>
+                </a>
+                <span>
+                  {commit.date}: {commit.subject}
+                </span>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+      <div class="patch records">
+        <h2>Test files</h2>
+        <ul role="list" class="record-list">
+          {
+            project.testFiles.map((file) => (
+              <li>
+                <a href={fileLink(file.path)}>
+                  <code>{file.path}</code>
+                </a>
+                <span>{file.count} tests</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- BLOCK I — On to the other case file -->
+  <nav class="section wrap" aria-label="Next case file">
+    <a class="patch patch--dye next-link" href={`/work/${next.slug}/`}>
+      <span class="next-label">Next case file</span>
+      <span class="next-name">{next.name}</span>
+    </a>
+  </nav>
+</Base>
+
+<style>
+  /* BLOCK J — The case header quilt */
+  .case-quilt {
+    grid-template-columns: 1fr;
+    grid-template-areas: "main" "facts" "motif";
+  }
+  .case-main { grid-area: main; display: grid; align-content: center; gap: 16px; padding-block: clamp(28px, 5vw, 64px); }
+  .case-facts { grid-area: facts; }
+  .case-motif { grid-area: motif; min-height: 72px; }
+  @media (min-width: 900px) {
+    .case-quilt {
+      grid-template-columns: 1.7fr 1fr;
+      grid-template-rows: 1fr auto;
+      grid-template-areas: "main motif" "main facts";
+      min-height: 62svh;
+    }
+  }
+  .case-title {
+    font-family: var(--font-stencil);
+    font-weight: 800;
+    font-size: clamp(3rem, 1.8rem + 5vw, 6.5rem);
+    line-height: .9;
+    letter-spacing: .01em;
+    max-width: 12ch;
+  }
+  .case-line { font-size: var(--step-1); line-height: 1.4; max-width: 48ch; }
+  .case-audience { color: var(--mist); max-width: 54ch; }
+  .case-facts dl { display: grid; gap: 14px; }
+  .case-facts dt { font-weight: 800; color: var(--signal); }
+
+  /* BLOCK K — Steps, questions, safety */
+  .steps { margin: 0; padding: 0; list-style: none; grid-template-columns: 1fr; }
+  @media (min-width: 700px) { .steps { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1180px) { .steps { grid-template-columns: repeat(5, 1fr); } }
+  .step { display: grid; align-content: start; gap: 10px; }
+  .step:nth-child(even) { background: var(--dye); }
+  .step-n {
+    font-family: var(--font-stencil);
+    font-weight: 800;
+    font-size: clamp(2.6rem, 2rem + 2vw, 3.6rem);
+    line-height: .9;
+    color: var(--signal);
+  }
+  .step h3 { font-size: var(--step-1); line-height: 1.1; }
+  .step-proof { display: grid; gap: 0; }
+  .step-proof a { display: inline-flex; align-items: center; min-height: 44px; }
+
+  .case-demo { outline-color: var(--dye); }
+
+  .questions { grid-template-columns: 1fr; }
+  @media (min-width: 900px) { .questions { grid-template-columns: 1fr 1fr; } }
+  /* An odd number of questions leaves a hole in two columns: a cloth square fills it */
+  .questions-fill { display: none; }
+  @media (min-width: 900px) { .questions-fill { display: block; min-height: 96px; } }
+  .question { padding: 0; }
+  .question summary {
+    cursor: pointer;
+    padding: var(--pad);
+    font-weight: 800;
+    font-size: var(--step-1);
+    line-height: 1.3;
+    overflow-wrap: anywhere; /* a question may hold a long address, like https://user:pass@example.com */
+  }
+  .question summary::marker { color: var(--signal); }
+  .question[open] { background: var(--dye); }
+  .question-body { display: grid; gap: 10px; padding: 0 var(--pad) var(--pad); }
+  .question-where,
+  .safety-where { color: var(--mist); font-size: .9375rem; }
+
+  .safety { grid-template-columns: 1fr; }
+  @media (min-width: 700px) { .safety { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 1180px) { .safety { grid-template-columns: repeat(4, 1fr); } }
+  .safety-item { display: grid; align-content: start; gap: 10px; }
+  .safety-item:nth-child(even) { background: var(--dye); }
+  .safety-item h3 { font-size: var(--step-1); line-height: 1.1; }
+
+  /* BLOCK L — Limits and records: the limits as a band in two columns, then commits and test files side by side */
+  .records-row { grid-template-columns: 1fr; }
+  @media (min-width: 900px) {
+    .records-row { grid-template-columns: 1fr 1fr; }
+    .limits { grid-column: 1 / -1; }
+    .limits ul { grid-template-columns: 1fr 1fr; column-gap: 48px; }
+  }
+  .records-row h2 { font-size: var(--step-2); margin-bottom: 14px; }
+  .limits ul { display: grid; gap: 12px; }
+  .limits li { padding-left: 1.1em; text-indent: -1.1em; }
+  .limits li::before {
+    content: "";
+    display: inline-block;
+    width: .5em;
+    height: .5em;
+    margin-right: .6em;
+    background: currentColor;
+    transform: translateY(-.1em) rotate(45deg);
+  }
+  .records { outline-color: var(--dye); }
+  .record-list { display: grid; gap: 8px; }
+  .record-list li { display: grid; gap: 0; }
+  .record-list a { display: inline-flex; align-items: center; min-height: 44px; justify-self: start; }
+  .record-list span { color: var(--mist); }
+
+  /* BLOCK M — Next case file */
+  .next-link {
+    display: grid;
+    gap: 6px;
+    text-decoration: none;
+    transition: background-color .18s var(--ease-out);
+  }
+  .next-link:hover { background: var(--indigo); }
+  .next-label { font-weight: 700; color: var(--mist); }
+  .next-name {
+    font-family: var(--font-stencil);
+    font-weight: 800;
+    font-size: var(--step-3);
+    line-height: 1;
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: .12em;
+  }
+</style>

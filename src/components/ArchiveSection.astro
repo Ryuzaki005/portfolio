@@ -1,0 +1,84 @@
+---
+// EARLIER WORK: two React projects, then the course exercises where I started.
+import { earlierApps, exercises } from '../data/archive';
+---
+
+<section id="earlier" class="section wrap" aria-labelledby="earlier-title">
+  <h2 id="earlier-title" class="section-title">Earlier work</h2>
+  <p class="section-lead">
+    Before the two apps above: two React projects, then the course exercises where I started. They show where I
+    began.
+  </p>
+
+  <div class="quilt archive">
+    <!-- BLOCK A — The two React projects, with their code -->
+    {
+      earlierApps.map((app) => (
+        <article class="patch archive-app">
+          <h3 class="archive-name">{app.name}</h3>
+          <p>{app.text}</p>
+          <p class="archive-links">
+            <a href={app.live}>
+              Open the live app<span class="visually-hidden">: {app.name}</span>
+            </a>
+            <a href={app.repo}>
+              Read the code<span class="visually-hidden"> of {app.name}</span>
+            </a>
+          </p>
+        </article>
+      ))
+    }
+
+    <!-- BLOCK B — Course exercises, grouped by school -->
+    <div class="patch patch--night archive-exercises">
+      <h3>Course exercises</h3>
+      <div class="exercise-groups">
+        {
+          exercises.map((group) => (
+            <div>
+              <h4>{group.school}</h4>
+              <ul role="list">
+                {group.items.map((item) => (
+                  <li>
+                    <a href={item.href}>{item.name}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* BLOCK C — Two squares side by side, the exercises across the full width */
+  .archive { grid-template-columns: 1fr; }
+  @media (min-width: 800px) {
+    .archive { grid-template-columns: 1fr 1fr; }
+    .archive-exercises { grid-column: 1 / -1; }
+  }
+
+  .archive-app { display: grid; align-content: start; gap: 12px; }
+  .archive-app:nth-child(2) { background: var(--dye); }
+  .archive-name {
+    font-family: var(--font-stencil);
+    font-weight: 800;
+    font-size: var(--step-2);
+    line-height: 1;
+  }
+  .archive-app p { max-width: 62ch; }
+  .archive-links { display: flex; flex-wrap: wrap; gap: 0 22px; font-weight: 700; }
+  .archive-links a { display: inline-flex; align-items: center; min-height: 44px; }
+
+  .archive-exercises { outline-color: var(--dye); }
+  .archive-exercises h3 { font-size: var(--step-1); margin-bottom: 12px; }
+  .exercise-groups {
+    display: grid;
+    gap: 18px 32px;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  }
+  .exercise-groups h4 { font-size: 1rem; font-weight: 800; color: var(--mist); margin-bottom: 2px; }
+  .exercise-groups a { display: inline-flex; align-items: center; min-height: 44px; }
+</style>

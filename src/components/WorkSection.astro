@@ -1,0 +1,101 @@
+---
+// WORK: the two live apps. Each has its facts on the left
+// and, on the right, one of its rules that the visitor can try.
+import { projects, commitDates } from '../data/projects';
+import ReminderDemo from './demos/ReminderDemo.astro';
+import AddressGuardDemo from './demos/AddressGuardDemo.astro';
+---
+
+<section id="work" class="section wrap" aria-labelledby="work-title">
+  <h2 id="work-title" class="section-title">Two live apps, with their receipts</h2>
+  <p class="section-lead">
+    Each app has a case file: the brief, the tests, the commits, the code I read. Beside each one, a rule from the app
+    runs in your browser, ported from its code.
+  </p>
+
+  <div class="work-list">
+    {
+      projects.map((p) => (
+        <article class="quilt work-row" aria-labelledby={`work-${p.slug}`}>
+          <!-- BLOCK A — The facts of the app, and where to check them -->
+          <div class="patch work-card">
+            <h3 class="work-name" id={`work-${p.slug}`}>
+              {p.name}
+            </h3>
+            <p class="work-line">{p.line}</p>
+            <p class="work-audience">{p.audience}</p>
+            <ul role="list" class="work-facts">
+              <li>
+                <strong>{p.testCount}</strong> automated tests in {p.testFiles.length} files
+              </li>
+              <li>
+                <strong>{p.commits.length}</strong> commits, {commitDates(p)}
+              </li>
+            </ul>
+            <ul role="list" class="work-stack">
+              {p.stack.map((item) => (
+                <li class="tag">{item}</li>
+              ))}
+            </ul>
+            <div class="actions">
+              <a class="button" href={`/work/${p.slug}/`}>
+                Open the case file<span class="visually-hidden">: {p.name}</span>
+              </a>
+              <a class="button button--ghost" href={p.live}>
+                Open the live app<span class="visually-hidden">: {p.name}</span>
+              </a>
+            </div>
+            <p>
+              <a class="work-code" href={p.repo}>
+                Read the code on GitHub<span class="visually-hidden">: {p.name}</span>
+              </a>
+            </p>
+          </div>
+
+          <!-- BLOCK B — One rule of the app, running here -->
+          <div class="patch patch--night work-demo">{p.slug === 'duebook' ? <ReminderDemo /> : <AddressGuardDemo />}</div>
+
+          <!-- BLOCK C — The app's cloth, under its facts, so both squares of the row end together -->
+          <div class={`patch patch--motif motif-${p.motif} work-motif`} aria-hidden="true" />
+        </article>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  /* BLOCK D — Facts and demo stack on phones, sit side by side from 1000px.
+     There the demo is the taller square, so the cloth under the facts takes up the difference. */
+  .work-list { display: grid; gap: var(--seam); }
+  .work-row { grid-template-columns: 1fr; }
+  .work-motif { display: none; }
+  @media (min-width: 1000px) {
+    .work-row {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+      grid-template-rows: auto 1fr;
+      grid-template-areas:
+        "card demo"
+        "motif demo";
+    }
+    .work-card { grid-area: card; }
+    .work-demo { grid-area: demo; }
+    .work-motif { display: block; grid-area: motif; min-height: 96px; }
+  }
+  .work-row:nth-child(2) .work-card { background: var(--dye); }
+  .work-demo { outline-color: var(--dye); }
+
+  .work-card { display: grid; align-content: start; gap: 16px; }
+  .work-name {
+    font-family: var(--font-stencil);
+    font-weight: 800;
+    font-size: var(--step-3);
+    line-height: .95;
+    letter-spacing: .01em;
+  }
+  .work-line { font-size: var(--step-1); line-height: 1.4; max-width: 46ch; }
+  .work-audience { color: var(--mist); max-width: 54ch; }
+  .work-facts { display: grid; gap: 4px; }
+  .work-facts strong { color: var(--signal); font-size: var(--step-1); }
+  .work-stack { display: flex; flex-wrap: wrap; gap: 8px; }
+  .work-code { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+</style>

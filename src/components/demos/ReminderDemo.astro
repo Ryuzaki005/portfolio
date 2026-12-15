@@ -1,0 +1,152 @@
+---
+// DEMO: Duebook's reminder rule, running in the visitor's browser.
+// The logic is a port of Duebook's reminderRules.ts and messages.ts: src/lib/duebookMessage.ts.
+// Customer and shop are invented, like the app's own demo data.
+import { buildReminder, checkReminder } from '../../lib/duebookMessage';
+
+interface Props {
+  level?: 'h2' | 'h3' | 'h4';
+}
+const { level = 'h4' } = Astro.props;
+const Heading = level;
+
+// BLOCK A — The first state, computed when the site is built,
+// so the demo still reads well if JavaScript is off.
+const DEMO = { customer: 'Ama Owusu', shop: "Esi's Provisions", balance: 12050, sinceDaysAgo: 12 };
+const now = new Date();
+now.setHours(14, 30, 0, 0);
+const since = new Date(now.getTime() - DEMO.sinceDaysAgo * 86_400_000).toISOString().slice(0, 10);
+const firstCheck = checkReminder(now, DEMO.balance, []);
+const firstMessage = buildReminder({
+  customerName: DEMO.customer,
+  shopName: DEMO.shop,
+  shopPhone: '',
+  balance: DEMO.balance,
+  since,
+  statementUrl: '[link to the statement]',
+});
+---
+
+<div class="demo" data-reminder-demo>
+  <Heading class="demo-title">Try the reminder rule</Heading>
+  <p class="demo-intro">
+    Duebook lets a shop owner send a polite reminder in the daytime, and never too often. Change the time or the last
+    reminder, and see what the app allows.
+  </p>
+
+  <div class="demo-cols">
+    <!-- BLOCK B — The three things the rule looks at -->
+    <form class="demo-form" novalidate>
+      <div class="field">
+        <label for="rd-time">Time on the owner's phone</label>
+        <div class="range-row">
+          <input id="rd-time" name="time" type="range" min="0" max="47" step="1" value="29" />
+          <output id="rd-time-out" for="rd-time">14:30</output>
+        </div>
+      </div>
+      <div class="field">
+        <label for="rd-last">Last reminder to this customer</label>
+        <select id="rd-last" name="last">
+          <option value="none" selected>None yet</option>
+          <option value="1">Yesterday</option>
+          <option value="4">4 days ago</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="rd-amount">Amount owed, in cedis</label>
+        <input
+          id="rd-amount"
+          name="amount"
+          type="text"
+          inputmode="decimal"
+          autocomplete="off"
+          value="120.50"
+          aria-describedby="rd-amount-error"
+        />
+        <p id="rd-amount-error" class="field-error" hidden></p>
+      </div>
+    </form>
+
+    <!-- BLOCK C — The answer: allowed with the message, or locked with the reason -->
+    <div class="demo-output">
+      <div class="demo-result" aria-live="polite">
+        <p class="verdict">
+          <span class="verdict-tag" data-tag>{firstCheck.ok ? 'Allowed' : 'Locked'}</span>
+          <span data-verdict>The reminder opens in WhatsApp, ready to send:</span>
+        </p>
+        <p class="bubble" data-message>{firstMessage}</p>
+      </div>
+      <p class="demo-note">
+        The app never sends anything itself: it opens WhatsApp with the text ready, and the owner presses send. The
+        customer and the shop here are invented.
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+  // BLOCK D — In the browser: run the same rule each time a control changes
+  import { buildReminder, checkReminder, formatMoment, parseCedis } from '../../lib/duebookMessage';
+
+  const DAY = 86_400_000;
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-reminder-demo]')) {
+    const form = root.querySelector('form')!;
+    const time = form.querySelector<HTMLInputElement>('[name="time"]')!;
+    const timeOut = form.querySelector<HTMLOutputElement>('output')!;
+    const last = form.querySelector<HTMLSelectElement>('[name="last"]')!;
+    const amount = form.querySelector<HTMLInputElement>('[name="amount"]')!;
+    const amountError = root.querySelector<HTMLElement>('.field-error')!;
+    const tag = root.querySelector<HTMLElement>('[data-tag]')!;
+    const verdict = root.querySelector<HTMLElement>('[data-verdict]')!;
+    const message = root.querySelector<HTMLElement>('[data-message]')!;
+
+    const update = () => {
+      // The chosen half hour, today, on this device's clock
+      const slot = Number(time.value);
+      const now = new Date();
+      now.setHours(Math.floor(slot / 2), (slot % 2) * 30, 0, 0);
+      timeOut.value = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      // The amount, read the way Duebook reads it
+      const parsed = parseCedis(amount.value);
+      amount.setAttribute('aria-invalid', String(!parsed.ok));
+      amountError.hidden = parsed.ok;
+      amountError.textContent = parsed.ok ? '' : parsed.error;
+      if (!parsed.ok) {
+        tag.textContent = 'Waiting';
+        verdict.textContent = 'Type an amount to see the answer.';
+        message.hidden = true;
+        root.dataset.state = 'waiting';
+        return;
+      }
+
+      const reminders = last.value === 'none' ? [] : [{ at: new Date(now.getTime() - Number(last.value) * DAY).toISOString() }];
+      const check = checkReminder(now, parsed.pesewas, reminders);
+      if (check.ok) {
+        tag.textContent = 'Allowed';
+        verdict.textContent = 'The reminder opens in WhatsApp, ready to send:';
+        message.textContent = buildReminder({
+          customerName: 'Ama Owusu',
+          shopName: "Esi's Provisions",
+          shopPhone: '',
+          balance: parsed.pesewas,
+          since: new Date(now.getTime() - 12 * DAY).toISOString().slice(0, 10),
+          statementUrl: '[link to the statement]',
+        });
+        message.hidden = false;
+      } else {
+        tag.textContent = 'Locked';
+        const when = check.nextAllowed ? ` Possible from ${formatMoment(check.nextAllowed.toISOString())}.` : '';
+        verdict.textContent = `${check.message}${when}`;
+        message.hidden = true;
+      }
+      root.dataset.state = check.ok ? 'allowed' : 'locked';
+    };
+
+    form.addEventListener('input', update);
+    form.addEventListener('change', update);
+    form.addEventListener('submit', (event) => event.preventDefault());
+    update();
+  }
+</script>

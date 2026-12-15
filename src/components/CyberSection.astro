@@ -1,0 +1,152 @@
+---
+// CYBER LAB: what I applied, what I study, what I have not done yet, and the grade of my own live apps.
+import { applied, studying, notYet, selfGrade } from '../data/cyber';
+import { getProject } from '../data/projects';
+
+// The Health Check grade of my own live apps: an app without a grade shows nothing (data/cyber.ts, BLOCK D)
+const graded = [
+  { app: 'The live Duebook', grade: selfGrade.duebook },
+  { app: "The Health Check's own site", grade: selfGrade.healthCheck },
+].flatMap(({ app, grade }) => (grade ? [{ app, ...grade }] : []));
+// What keeps those grades from an A, each reason written once: two apps with the same reason share one paragraph
+const reasons = [...new Set(graded.map((g) => g.why).filter((why) => why !== ''))];
+const healthCheck = getProject('health-check');
+
+// "2026-12-15" becomes "15 December 2026", read in UTC so the day never shifts with the time zone
+const longDate = (day: string) =>
+  new Date(`${day}T00:00:00Z`).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+---
+
+<section id="cyber" class="section wrap" aria-labelledby="cyber-title">
+  <h2 id="cyber-title" class="section-title">Cybersecurity, one lab at a time</h2>
+  <p class="section-lead">
+    I am a beginner here, and I say so. This is what I have applied in my own code, what I am studying, and what I
+    have not done yet.
+  </p>
+
+  <div class:list={['quilt cyber', { 'cyber--graded': graded.length > 0 }]}>
+    <!-- BLOCK A — Security work you can read in my repositories -->
+    <div class="patch cyber-applied">
+      <h3>Applied in my code</h3>
+      <ul role="list">
+        {
+          applied.map((item) => (
+            <li>
+              <p>{item.text}</p>
+              <a class="proof-link" href={item.href}>
+                {item.where}
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <p>This site: a strict Content Security Policy, and no requests to other sites.</p>
+        </li>
+      </ul>
+    </div>
+
+    <!-- BLOCK B — The course I follow -->
+    <div class="patch patch--dye cyber-study">
+      <h3>Studying</h3>
+      <p class="cyber-course">{studying.course}</p>
+      <p>{studying.school}, {studying.cohort}.</p>
+      <p>{studying.labs}</p>
+      <p>{studying.status}</p>
+    </div>
+
+    <!-- BLOCK C — Said plainly -->
+    <div class="patch patch--night cyber-not">
+      <h3>Not yet</h3>
+      <ul role="list">
+        {notYet.map((line) => <li>{line}</li>)}
+      </ul>
+    </div>
+
+    <!-- BLOCK D — My own live apps, graded by my Health Check, then what keeps the grades from an A -->
+    {
+      graded.length > 0 && (
+        <div class="patch patch--dye cyber-grade">
+          <h3>Graded by my Health Check</h3>
+          <ul role="list" class="grades">
+            {graded.map((g) => (
+              <li class="grade">
+                <span class="grade-letter" aria-hidden="true">{g.grade}</span>
+                <p>
+                  {g.app}, checked on <time datetime={g.measured}>{longDate(g.measured)}</time>:
+                  grade <strong>{g.grade}</strong>, {g.score} out of 100.
+                </p>
+              </li>
+            ))}
+          </ul>
+          {reasons.map((why) => <p>{why}</p>)}
+          <a class="proof-link" href={healthCheck.live}>
+            Run the check yourself
+          </a>
+        </div>
+      )
+    }
+
+    <div class="patch patch--motif motif-lattice cyber-motif" aria-hidden="true"></div>
+  </div>
+</section>
+
+<style>
+  /* BLOCK E — Applied work takes the tall square; study, gaps and my grade sit beside it */
+  .cyber {
+    grid-template-columns: 1fr;
+    grid-template-areas: "applied" "study" "not" "motif";
+  }
+  .cyber--graded { grid-template-areas: "applied" "grade" "study" "not" "motif"; }
+  .cyber-applied { grid-area: applied; }
+  .cyber-study { grid-area: study; }
+  .cyber-not { grid-area: not; }
+  .cyber-grade { grid-area: grade; }
+  .cyber-motif { grid-area: motif; min-height: 72px; }
+
+  @media (min-width: 900px) {
+    .cyber {
+      grid-template-columns: 1.05fr 1fr .45fr;
+      grid-template-areas:
+        "applied study motif"
+        "applied not not";
+    }
+    /* With a grade, its square closes the right column and takes the height left over */
+    .cyber--graded {
+      grid-template-rows: auto auto 1fr;
+      grid-template-areas:
+        "applied study motif"
+        "applied not not"
+        "applied grade grade";
+    }
+  }
+
+  .cyber h3 { font-size: var(--step-2); margin-bottom: 14px; }
+  .cyber-applied ul { display: grid; gap: 14px; }
+  .cyber-applied li { display: grid; gap: 2px; }
+  .cyber-applied .proof-link { justify-self: start; padding-block: 8px; }
+  .cyber-study { display: grid; align-content: start; gap: 8px; }
+  .cyber-study h3 { margin-bottom: 6px; }
+  .cyber-course { font-weight: 800; font-size: var(--step-1); line-height: 1.3; }
+  .cyber-not ul { display: grid; gap: 10px; }
+  .cyber-not { outline-color: var(--dye); }
+
+  /* BLOCK F — The grades: one big stencil letter per app, like the step numbers of a case file, beside its score.
+     The reasons and the link follow, once for all the grades. */
+  .cyber-grade { display: grid; align-content: start; gap: 18px; }
+  .cyber-grade h3 { margin-bottom: 0; }
+  .grades { display: grid; gap: 12px; }
+  .grade { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 20px; }
+  .grade-letter {
+    font-family: var(--font-stencil);
+    font-weight: 800;
+    font-size: clamp(3.6rem, 2.8rem + 2.4vw, 5.2rem);
+    line-height: .8;
+    color: var(--signal);
+  }
+  .cyber-grade .proof-link { justify-self: start; padding-block: 8px; }
+</style>
