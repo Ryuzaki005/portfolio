@@ -93,7 +93,7 @@ Astro is pinned to 7.4.1 because this machine runs Node 22.22.2, and Astro 7.5 n
 
 ## Hosting
 
-Live at https://portfolio-gino.netlify.app. Netlify builds the site from `main` on every push, with the settings and security headers of `netlify.toml`; another host needs the same headers. Once there is a domain of my own, set `site` in `astro.config.mjs` and add a link-preview image (`og:image`) in `Base.astro`.
+Live at https://gineston-djihinto.netlify.app. Netlify builds the site from `main` on every push, with the settings and security headers of `netlify.toml`; another host needs the same headers. Once there is a domain of my own, set `site` in `astro.config.mjs` and add a link-preview image (`og:image`) in `Base.astro`.
 
 ## Credits
 
